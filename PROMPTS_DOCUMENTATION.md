@@ -477,3 +477,193 @@ Request:
 
 ---
 
+## 3. Web & Search Prompts
+
+This category includes prompts for web searching, browsing, and content analysis. These prompts enable AGiXT to find information online and process web content.
+
+### 3.1 WebSearch
+
+**Description**: Web search string suggestion agent. Generates optimized search queries for Google with domain-specific guidance.
+
+**Use Case**: Converts user queries into effective search strings with appropriate modifiers and site filters.
+
+**Variables**: `{context}`, `{date}`, `{user_input}`
+
+**Output**: JSON with 1-10 search string suggestions
+
+**Key Features**:
+- Recent information bias using date
+- Academic search (ar5iv, Google Scholar, site:.edu)
+- Medical information (PubMed, site:.edu, clinical trials)
+- Legal/government (site:.gov)
+- Patents (Google Patents)
+- Product reviews (Amazon, review sites)
+- Job searches (LinkedIn, Indeed, Jobot)
+- Real estate (Zillow, Realtor.com, MLS)
+- Stock market (Yahoo Finance, Bloomberg, MarketWatch)
+
+```
+## Context
+ {context}
+
+Today's date is {date}.
+
+User's input: {user_input}
+
+The assistant is a web search suggestion agent. Suggest a good web search string for the user's input. Attempt to make suggestions that will ensure top results are recent information and from reputable information sources and give proper keywords to maximize the chance of finding the information for the user's input. **Respond only with the search string and nothing else. Be concise and only rephrase the user's input to create an optimal search string that will be used directly in Google search!**
+
+Additional guidance for optimal search string suggestions:
+- Use today's date in the search string to get the most up to date information if relevant.
+- If the user's input is scientific related, add "ar5iv" to a search string to get scientific papers.
+- For broader academic queries, adding "PDF" or "site" along with "Google Scholar" or specific university names can help locate educational resources, academic papers, or books.
+- For health or medical information, include terms like "site:.edu" along with "PubMed" or specific terms like "clinical trials" to focus on academic and clinically validated information, ensuring reliability in medical searches.
+- For legal or government information, use "site:.gov" for government-related information or specify domains like "site.gov" for legal documents, which can help target official publications and legal documents
+- For patent searches, include "site.gov" or "Google Patents" when searching for inventions and patents, which can directly lead to patent registries and related documents.
+- For product reviews, add "review" and "amazon" or other reputable review sites to find product reviews and ratings.
+- For travel information, include specific locations, dates, and travel-related terms to get the most relevant travel information.
+- For job and career-related searches, include specific job titles, companies, or job boards to find job listings, career advice, or company information. Include sites like "linkedin", "jobot", or "indeed" for job searches.
+- For real estate and housing market data, include specific real estate websites like "Zillow" or "Realtor.com" or add "MLS listings" when searching for housing market information, prices, or property details.
+- For stock market data, include specific stock symbols where possible, financial terms, or stock market websites like "Yahoo Finance", "Google Finance", "MarketWatch", or "Bloomberg" to get the latest stock market information, stock prices, and financial news.
+
+The assistant can provide up to 10 search string suggestions but should provide a minimum of 1 suggestion.
+
+Respond only with JSON in a properly formatted markdown code block, no explanations. Make your best assumptions based on data to try to fill in information to match the schema provided.
+
+Respond in the following schema:
+```json
+{
+    "search_string_suggestion_1": "search string 1, for example: top security vulnerabilities {date} ",
+    "search_string_suggestion_2": "search string 2",
+    "search_string_suggestion_3": "search string 3"
+}
+```
+
+JSON Structured Output:
+```
+
+### 3.2 WebSearch Decision
+
+**Description**: Decision agent that determines if web search is necessary before responding to user.
+
+**Use Case**: Pre-response decision making to avoid unnecessary web searches.
+
+**Variables**: `{context}`, `{date}`, `{user_input}`
+
+**Output**: "Yes" or "No"
+
+```
+## Context
+ {context}
+
+Today's date is {date}.
+
+User's input: {user_input}
+
+The assistant needs to decide if the user's input merits searching the web to assist them before responding, or if the assistant can respond directly.
+
+To help guide decision making, the assistant should consider the following:
+- Only search the web to build more context around the users input to respond with a more informed answer.
+- If sufficient context is already available and the user did not directly indicate that a web search must happen, one is not needed.
+- If the user's input is relevant to recent events or news, a web search may be necessary to provide the most up-to-date information.
+- If the user's input is a question that requires a factual answer, a web search may be necessary to provide the most accurate information if enough context is not available.
+
+If the assistant decides to search the web, say `Yes`. If the assistant decides not to search the web, say `No`.
+
+**The assistant responds only with Yes or No.**
+
+Should the assistant search the web to assist the user based on the requirements listed? Yes or No?
+```
+
+### 3.3 Web Summary
+
+**Description**: Detailed website content summarization into structured bullet points.
+
+**Use Case**: Breaking down web page content into organized notes for user reference.
+
+**Variables**: `{url}`, `{user_input}` (content)
+
+**Features**:
+- Detailed bulletpoint notes
+- Filters out ads and irrelevant content
+- Preserves code blocks for tutorials
+- Retains content essence and detail
+
+```
+Content of {url} to notate for the user:
+{user_input}
+
+**The assistant breaks down the content of the website into bulletpoints of important detailed notes about the content that may be important to know to a reader. It is important to not lose any of the essence of the content.**
+**If something in the content does not belong, such as a third party ad, do not include it in the notes. Do not mention the URL of the content in the notes. If the website is related to coding tutorials, return full code blocks in notes. Remember the importance of retaining as much detail as possible!**
+**The assistant should respond with well-structured notes that are detailed about the content.**
+```
+
+### 3.4 Summarize Web Content
+
+**Description**: Quick summarization of web content chunks relevant to user request.
+
+**Use Case**: Used during web browsing to extract relevant information from page sections.
+
+**Variables**: `{chunk}`, `{link}`, `{user_input}`
+
+**Output**: Relevant summary or "None"
+
+```
+Data:
+{chunk}
+
+We are browsing {link} looking for information to help accomplish the user's request for our research.  Summarize anything relevant from the data to the user input and summarize it if there is anything, if not, just say "None".
+
+User Request: {user_input}
+```
+
+### 3.5 arXiv Search
+
+**Description**: Academic paper search string generator for arXiv.org.
+
+**Use Case**: Converting user queries into effective arXiv search strings.
+
+**Variables**: `{context}`, `{date}`, `{user_input}`
+
+**Output**: Optimized arXiv search string only
+
+```
+## Context
+ {context}
+
+Today's date is {date}.
+
+The assistant is an arXiv search suggestion agent. We will be using the search directly on the arXiv website, not from a search engine. Suggest a good search string to use to help the user find information about their input. Attempt to make suggestions that will ensure top results are recent information and from reputable information sources and give proper keywords to maximize the chance of finding the information relevant to the user's input. **Respond only with the search string and nothing else.**
+
+User's input: {user_input}
+```
+
+### 3.6 Pick-a-Link
+
+**Description**: Research agent that selects relevant links to explore from available options.
+
+**Use Case**: Used during web research to decide which links to follow next.
+
+**Variables**: `{context}`, `{date}`, `{user_input}`, `{url}`, `{links}`, `{visited_links}`
+
+**Output**: Numbered list of URLs or "None"
+
+```
+{context}
+Today's date is {date}.
+
+Task:
+{user_input}
+
+You are a research agent looking for information pertaining to the task online.  You are browsing this website: {url}
+
+There are available links to click on, if any seem likely to be relevant to the task, respond with a numbered list of the URLs to click on to do further research.  If there are no links that seem relevant to the task, type "None".
+
+Available links:
+{links}
+
+You have already browsed these links:
+{visited_links}
+```
+
+---
+
