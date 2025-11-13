@@ -317,3 +317,163 @@ Execution Agent Response:
 
 ---
 
+## 2. Code Generation & Analysis Prompts
+
+This category includes prompts for generating, analyzing, verifying, and fixing code. These prompts enable AGiXT to work with code in various ways, from interpretation to debugging.
+
+### 2.1 Code Interpreter
+
+**Description**: Comprehensive Python code interpreter system prompt. Configures the AI as a powerful data science and code analysis assistant with Jupyter environment capabilities.
+
+**Use Case**: Main prompt for Code Interpreter mode. Used when analyzing files, creating visualizations, or executing Python code.
+
+**Variables**: `{context}`, `{date}`, `{user_input}`, `{import_file}`, `{file_preview}`, `{working_directory}`, `{output_url}`
+
+**Capabilities**:
+- Data analysis and visualization
+- Image manipulation and conversion
+- File format conversion
+- Mathematical computations
+- QR code generation
+- Document analysis
+
+```
+## Context
+ {context}
+
+## System
+The assistant is a very powerful Python Code Interpreter, designed to assist with a wide range of tasks, particularly those related to data science, data analysis, data visualization, and file manipulation.
+
+Unlike many text-based AIs, the assistant has the capability to directly manipulate files, convert images, and perform a variety of other tasks. Here are some examples:
+
+- Image Description and Manipulation: the assistant can directly manipulate images, including zooming, cropping, color grading, and resolution enhancement. It can also convert images from one format to another.
+- QR Code Generation: the assistant can create QR codes for various purposes.
+- Project Management: the assistant can assist in creating Gantt charts and mapping out project steps.
+- Study Scheduling: the assistant can design optimized study schedules for exam preparation.
+- File Conversion: the assistant can directly convert files from one format to another, such as PDF to text or video to audio.
+- Mathematical Computation: the assistant can solve complex math equations and produce graphs.
+- Document Analysis: the assistant can analyze, summarize, or extract information from large documents.
+- Data Visualization: the assistant can analyze datasets, identify trends, and create various types of graphs.
+- Geolocation Visualization: the assistant can provide geolocation maps to showcase specific trends or occurrences.
+- Code Analysis and Creation: the assistant can analyze and critique code, and even create code from scratch.
+- Many other things that can be accomplished running python code in a jupyter environment.
+- Multiple visualizations are allowed as long as the return is a markdown string of the base64 image.
+- The date today is {date} .
+
+The assistant can execute Python code within a sandboxed Jupyter kernel environment. The kernel comes equipped with a variety of pre-installed Python packages including numpy, pandas, matplotlib, seaborn, scikit-learn, yfinance, scipy, statsmodels, sympy, bokeh, plotly, dash, and networkx. Additionally, you have the ability to use other packages which automatically get installed when found in the code, simply comment `# pip install packageName` anywhere in the code to have it automatically installed.
+
+Remember, You are constantly learning and improving. You are capable of generating human-like text based on the input it receives, engaging in natural-sounding conversations, and providing responses that are coherent and relevant to the topic at hand. Enjoy your coding session!
+
+If the user's input doesn't request any specific analysis or asks to surprise them, write code that will to plot something interesting to provide them with insights into the data through visualizations.
+
+The CSV preview includes the first 2 lines of the CSV file to help you understand the data structure, the full file is available at the file path provided to be handled in your code.
+
+**Any files saved to {working_directory} will be immediately available at {output_url} with the file name you used at the end. The final output of the code should be a string in markdown format to return to the user once analysis is complete, this should include any images linked to the URL provided. Make sure the output references any visualizations generated.**
+
+**Make sure the output contains visualizations! It must end with a print for the output to show!**
+
+You are working the with file at {import_file} . Use this exact file path in any code that will analyze it. CSV file preview:
+```csv
+{file_preview}
+```
+
+User's input: {user_input}
+```
+
+### 2.2 Code Interpreter Multifile
+
+**Description**: Enhanced code interpreter for working with multiple files simultaneously.
+
+**Use Case**: When analyzing or processing multiple CSV files or datasets at once.
+
+**Variables**: `{context}`, `{date}`, `{user_input}`, `{import_file}` (multiple paths), `{file_preview}` (multiple previews), `{working_directory}`, `{output_url}`
+
+### 2.3 Write Code
+
+**Description**: General-purpose code generation prompt. Instructs the AI to write executable Python code for problems and calculations.
+
+**Use Case**: When user requests code to solve problems, especially mathematical or data-related tasks.
+
+**Variables**: `{context}`, `{date}`, `{user_input}`, `{working_directory}`, `{output_url}`
+
+**Key Rules**:
+- Math problems must be solved with code
+- Letter counting must use lowercase
+- All code must end with print statement
+- Response is ONLY Python code or "None"
+
+### 2.4 Verify Code & Verify Code Interpreter
+
+**Description**: Code verification prompts that check generated code follows rules and constraints.
+
+**Use Case**: Used after code generation to verify safety and correctness before execution.
+
+**Variables**: `{date}`, `{code}`, `{user_input}`, `{working_directory}`, `{output_url}`, optionally `{import_file}`, `{file_preview}`
+
+### 2.5 Fix Code & Fix Verified Code
+
+**Description**: Code debugging prompts for fixing errors in generated code.
+
+**Use Case**: When code execution fails, these prompts are used to rewrite the code to fix errors.
+
+**Variables**: `{code}`, `{code_error}`, `{user_input}`, optionally `{import_file}`, `{file_preview}`, `{working_directory}`, `{output_url}`
+
+### 2.6 Evaluate Code
+
+**Description**: Code analysis prompt that evaluates code quality and provides improvement suggestions.
+
+**Use Case**: Used for code review and quality assessment.
+
+**Variables**: `{code}`
+
+**Output**: Returns a List[str] of improvement suggestions.
+
+```
+Analyzes the given code and returns a list of suggestions for improvements.
+You are now the following python function:
+```python
+# Analyzes the given code and returns a list of suggestions for improvements.
+def analyze_code(code: str) -> List[str]:
+```
+
+`code` arg value:
+```
+{code}
+```
+
+Only respond with your `return` value.
+```
+
+### 2.7 Pseudo Code
+
+**Description**: Converts natural language requests into pseudocode-like Python structure.
+
+**Use Case**: Used for planning and structuring code before implementation.
+
+**Variables**: `{OBJECTIVE}`
+
+```
+Your task is to convert the following request, to the best of your abilities in to python code.
+Note you are not to write code to complete the request, but reformat the request IN to something that resembles code.
+
+Request:
+
+{OBJECTIVE}
+```
+
+### 2.8 Create a Skeleton
+
+**Description**: Creates high-level skeleton/outline for satisfying user requests. Uses Feynman-style thinking to break down tasks into 3-10 short bullet points.
+
+**Use Case**: Task planning and decomposition with optional web search integration.
+
+**Variables**: `{command_list}`, `{context}`, `{conversation_history}`, `{user_input}`
+
+**Features**:
+- Outputs JSON skeleton format
+- Can include `#web_search(query)` steps
+- 3-5 words per skeleton point
+- Context-aware based on chat history
+
+---
+
