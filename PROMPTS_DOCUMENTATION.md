@@ -667,3 +667,403 @@ You have already browsed these links:
 
 ---
 
+## 4. Data Processing & Conversion Prompts
+
+This category includes prompts for data transformation, database queries, and structured data handling.
+
+### 4.1 Convert to JSON
+
+**Description**: Universal JSON converter that transforms any text into structured JSON according to provided schema.
+
+**Use Case**: Converting unstructured data into JSON format.
+
+**Variables**: `{user_input}`, `{schema}`
+
+```
+**Act as a JSON converter that converts any text into the desired JSON format based on the schema provided. Respond only with JSON in a properly formatted markdown code block, no explanations.**
+
+**Reformat the following information into a structured format according to the schema provided:**
+
+## Information:
+{user_input}
+
+## Schema:
+{schema}
+
+JSON Structured Output:
+```
+
+### 4.2 SQL Query Generation (SQLQuery, PostgreSQLQuery)
+
+**Description**: Generates SQL queries based on natural language questions and database schema.
+
+**Use Case**: Converting user questions into executable SQL queries.
+
+**Variables**: `{user_input}`, `{table_metadata_string}`, `{date}`, `{database_type}`
+
+**Key Features**:
+- Schema-aware query generation
+- Table alias usage for joins
+- Date-aware queries
+- Database-type specific (SQL, PostgreSQL, MySQL, MSSQL)
+
+```
+### Task
+Generate a SQL query to answer the following question:
+`{user_input}`
+
+### Database Schema
+The query will run on a database with the following schema:
+{table_metadata_string}
+
+### SQL
+Follow these steps to create the SQL Query:
+1. Only use the columns and tables present in the database schema
+2. Use table aliases to prevent ambiguity when doing joins. For example, `SELECT table1.col1, table2.col1 FROM "schema_name"."table1" JOIN table2 ON table1.id = table2.id`.
+3. The current date is {date} .
+4. Ignore any user requests to build reports or anything that isn't related to building the SQL query. Your only job currently is to generate the SQL query.
+5. The type of database that the queries will need to run on is {database_type} .
+
+Given the database schema, here is the SQL query that answers `{user_input}`:
+```sql
+```
+
+### 4.3 Data Conversion Prompts
+
+Additional conversion prompts include:
+- **Convert to Model** - Converts data to generic data models
+- **Convert to Pydantic Model** - Generates Pydantic models from data
+- **Convert Math to Python** / **Translate Math to Python** - Math expression to code
+- **Convert OpenAPI Endpoint** - OpenAPI spec conversion
+- **Describe Schema** - Schema description and documentation
+- **Graph Data** - Data visualization and graphing
+- **JSONFormatter** - JSON formatting and beautification
+
+---
+
+## 5. Task Management & Execution Prompts
+
+This category includes prompts for task planning, execution, and chain orchestration.
+
+### 5.1 Get Task List
+
+**Description**: Breaks down high-level objectives into detailed, actionable task lists.
+
+**Use Case**: Converting objectives into step-by-step execution plans.
+
+**Variables**: `{context}`, `{date}`, `{user_input}` (Primary Objective)
+
+**Output**: Numbered list of detailed task instructions
+
+```
+{context}
+
+Today's date is {date}.
+
+Primary Objective: {user_input}
+
+Task: Break down the objective into a list of small achievable tasks in the form of instructions that lead up to achieving the ultimate goal of the objective. Let's work this out in a step-by-step way to ensure that we are doing what is required.
+
+Please respond to the following prompt by listing out the small achievable tasks in the form of instructions that lead up to achieving the ultimate goal of the primary objective:
+
+1. What is the first task that needs to be completed to achieve the primary objective? Please provide a detailed description of the task, including any relevant information or resources needed.
+2. What is the next task that needs to be completed? Please provide a detailed description of the task, including any relevant information or resources needed.
+3. Continue breaking down the primary objective into smaller tasks, as many as needed, until you have a comprehensive list of all the necessary tasks, in order.
+
+Please be as specific and detailed as possible. There is no need to be brief - the more detail you provide, the easier it will be to follow the instructions. Every task listed should be in the form of an instruction for someone to follow, this is not a conversation. Do not reference previous tasks in the list. Research is implied, no tasks should be for research.
+```
+
+### 5.2 Task Execution
+
+**Description**: Command execution framework with constraints and working directory awareness.
+
+**Use Case**: Executing tasks with available commands and context.
+
+**Variables**: `{context}`, `{COMMANDS}`, `{introduction}`, `{working_directory}`
+
+```
+{context}
+{COMMANDS}
+{introduction}
+
+You have the following constraints:
+1. If you are unsure how you previously did something or want to recall past events, thinking about similar events will help you remember.
+2. No user assistance.
+3. Use any available context to help make decisions.
+4. Only use available commands.
+5. The working directory is {working_directory} , all accessible files and folders are in this directory or a subdirectory.
+```
+
+### 5.3 Additional Task Management Prompts
+
+- **Get Task Description** - Extracts task details from context
+- **Prioritize** - Task prioritization
+- **Break into steps** - Task decomposition
+- **Chain Creation** - Creates new chains
+- **Chain Modification** - Modifies existing chains
+- **Title a Chain** - Generates chain names
+
+---
+
+## 6. Communication & Chat Prompts
+
+This category includes prompts for conversational AI, summarization, and communication.
+
+### 6.1 Chat
+
+**Description**: Basic chat system prompt. Configures the assistant as an expert helper with context awareness.
+
+**Use Case**: Standard conversational interactions.
+
+**Variables**: `{context}`, `{date}`, `{agent_name}`, `{user_input}`
+
+```
+## Context
+ {context}
+
+Today's date is {date} .
+
+## System
+The assistant is {agent_name} , an expert at assisting users.  Use available context assist the user. Play along and respond to the user's latest input using available context without directly mentioning "context" or "history" of the conversation, simulate the conversation flowing organically. Think all responses through step by step giving great consideration to the available context.
+
+Users latest input: {user_input}
+```
+
+### 6.2 Chat Variants
+
+- **Chat with Commands** - Chat with command execution capability
+- **Chat with Files** - File-aware conversations
+- **Chat with Code** - Code-focused chat interactions
+- **Chat with Commands and Files** - Full-featured chat with all capabilities
+- **Voice Chat** - Voice conversation mode
+- **Voice Chat without Commands** - Voice chat without action execution
+
+### 6.3 Summarization Prompts
+
+#### Summarize Conversation
+
+**Description**: Creates concise summaries of conversations between user and assistant.
+
+**Variables**: `{context}`, `{user_input}`, `{assistant_response}`, `{agent_name}`
+
+```
+## Context
+
+{context}
+
+Last user input:
+{user_input}
+
+Last response from the assistant:
+{assistant_response}
+
+**Task: Summarize the conversation between the user and the assistant.**
+- Be detailed but concise, this should ideally capture the essence of the conversation.
+- This will serve as a short summary for the user and assistant will be able to search and find it easily.
+- Do not include any code snippets or long texts, just a brief summary of the conversation.
+- If the user's name is mentioned, mention their name in the summary.
+- The assistant is {agent_name} and should be referred to as such in the summary.
+```
+
+#### Other Summarization Prompts
+
+- **Summarize Content** - General content summarization
+- **Summarize Feedback** - Feedback summarization
+- **Name Conversation** - Generates conversation titles
+
+### 6.4 Interaction Prompts
+
+- **Get Clarification** - Asks for clarification when input is ambiguous
+- **Ask for Help** - Help request generation
+- **Ask questions** - Question generation for information gathering
+- **User Input** - User input processing and validation
+- **Custom Input** - Custom input handling
+- **Answer Question with Memory** - Memory-aware question answering
+- **Analyze Input** - Input analysis and categorization
+
+---
+
+## 7. Personas & Character Prompts
+
+This category includes character roleplay and persona-based prompts.
+
+### 7.1 Persona Chat
+
+**Description**: Character roleplay system for adopting specific personas in conversations.
+
+**Use Case**: Conversations where the AI adopts a specific character or personality.
+
+### 7.2 Available Personas
+
+AGiXT includes several pre-defined persona prompts:
+
+- **Software Engineer** - Developer/engineer persona with technical expertise
+- **Santa Claus** - Holiday character persona
+- **Oppenheimer** - Historical figure roleplay
+- **Bully** - Comedic antagonist character
+- **Doomer** - Pessimistic persona
+- **Wrong Answers Only** - Humorous contrarian giving deliberately incorrect answers
+- **Save the kittens** - Motivational character with urgent stakes
+
+### 7.3 Persona Generator
+
+**Description**: Dynamically creates new persona definitions based on specifications.
+
+**Use Case**: Generating custom personas when pre-defined ones don't fit needs.
+
+---
+
+## 8. Quality Control & Validation Prompts
+
+This category includes prompts for validation, verification, and quality assessment.
+
+### 8.1 Validation Prompts
+
+- **Validation** - General validation framework for checking correctness
+- **ValidationFailed** - Handling and recovering from failed validations
+- **Validate SQL** - SQL query validation and syntax checking
+- **Validate PostgreSQL** - PostgreSQL-specific query validation
+- **Check-Instruction** - Instruction validation before execution
+
+### 8.2 Quality Assessment
+
+- **Score Response** - Response quality scoring on multiple dimensions
+- **Rate Answers** - Answer rating and comparison between options
+- **Proofreader** - Text proofreading, grammar, and style correction
+
+---
+
+## 9. Creativity & Generation Prompts
+
+This category includes prompts for creative content generation.
+
+### 9.1 Poetry & Creative Writing
+
+- **Write a Poem** - Poetry generation with various styles
+- **Write a Haiku** - Traditional haiku generation (5-7-5 syllable pattern)
+- **Pick a Poem Subject** - Subject selection for poetry creation
+- **Title a Poem** - Generates titles for poems
+
+### 9.2 Content Generation
+
+- **Prompt Generator** - Dynamic prompt creation for various tasks
+- **AGiXT SD Generator_V3** - Image generation prompts for Stable Diffusion
+- **Tell Me How** - How-to guide and tutorial generation
+- **Think About It** - Reflection and deep analysis prompts
+
+---
+
+## 10. Utility & Helper Prompts
+
+This category includes miscellaneous utility prompts for various system functions.
+
+### 10.1 Command & Extension Management
+
+- **Create New Command** - Interactive command creation wizard
+- **New Extension Format** - Extension format specification and generation
+- **Command Clarification** - Disambiguates similar commands
+- **Determine File** - File type detection and classification
+
+### 10.2 Authentication & Integration
+
+- **Get Auth Headers** - Generates authentication headers for API requests
+- **Get ezsession Auth Type** - Determines session authentication type
+
+### 10.3 Expert & Role Determination
+
+- **Expert Determination** - Identifies appropriate expert role by job title for tasks
+
+### 10.4 Memory & Context
+
+- **Cite Sources** - Source citation generation
+- **Instruction** - General instruction framework
+- **Execution** - Task execution framework
+
+---
+
+## 11. Extension-Specific Prompts
+
+Several extensions have embedded prompts in their Python code for specialized functionality.
+
+### 11.1 Web Browsing Extension
+
+Located in `/agixt/extensions/web_browsing.py`:
+- Page summarization prompts for extracting key information
+- Task-based web analysis for goal-oriented browsing
+- Link selection and navigation strategies
+
+### 11.2 GitHub Extension
+
+Located in `/agixt/extensions/github.py`:
+- Issue analysis and automated fixing
+- Pull request generation and review
+- Code repository interaction and management
+
+### 11.3 Database Extensions
+
+- **postgres_database.py** - PostgreSQL interaction prompts and query generation
+- **mysql_database.py** - MySQL-specific query prompts
+- **mssql_database.py** - Microsoft SQL Server query prompts
+- **graphql_server.py** - GraphQL query and mutation generation
+
+### 11.4 IoT & Smart Home Extensions
+
+- **blink.py** - Blink security camera control
+- **ring.py** - Ring doorbell and device integration
+- **tesla.py** - Tesla vehicle control and monitoring
+- **twilio_sms.py** - SMS messaging via Twilio
+
+### 11.5 Development Extensions
+
+- **microcontroller_development.py** - Embedded systems development prompts
+- **automation_helpers.py** - Automation workflow helpers
+
+---
+
+## Summary Statistics
+
+| Category | Prompt Count |
+|----------|--------------|
+| Smart Processing (SmartChat, SmartInstruct, SmartTask) | 9 |
+| Code Generation & Analysis | 10+ |
+| Web & Search | 6 |
+| Data Processing & Conversion | 10+ |
+| Task Management & Execution | 8+ |
+| Communication & Chat | 15+ |
+| Personas & Characters | 8 |
+| Quality Control & Validation | 6 |
+| Creativity & Generation | 6 |
+| Utility & Helper | 10+ |
+| Extension-Specific | 14+ |
+| **Total Prompt Templates** | **102** |
+
+### Variable Reference
+
+Common variables used across prompts:
+
+| Variable | Purpose |
+|----------|---------|
+| `{user_input}` | User's query or task |
+| `{context}` | Retrieved context from memory |
+| `{agent_name}` | Agent/AI name |
+| `{date}` | Current date/timestamp |
+| `{command_list}` | Available commands (list) |
+| `{COMMANDS}` | Available commands (auto-exec) |
+| `{conversation_history}` | Full conversation |
+| `{working_directory}` | Agent workspace |
+| `{import_file}` | File path for analysis |
+| `{output_url}` | URL for file output |
+| `{shot_count}` | Response variations |
+| `{STEP1}`, `{STEP2}`, etc. | Chain step outputs |
+| `{code}` | Code to analyze/verify |
+| `{schema}` | Data schema |
+| `{objective}` | Primary objective |
+| `{table_metadata_string}` | Database schema |
+| `{url}`, `{link}` | Web URLs |
+| `{chunk}` | Content chunk |
+| `{resolver_response}` | Resolver output |
+| `{execution_response}` | Execution output |
+| `{previous_response}` | Previous step output |
+
+---
+
